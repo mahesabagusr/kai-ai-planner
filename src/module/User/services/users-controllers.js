@@ -23,7 +23,7 @@ export default class UserService {
       const hashPassword = await bcrypt.hash(password, 10);
 
       await UserRepository.createUser({
-        username, email, hashPassword, firstName, lastName, signature, phone
+        email, hashPassword, firstName, lastName, signature, phone
       });
 
       return wrapper.data("User registered successfully.");

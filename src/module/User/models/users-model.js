@@ -9,7 +9,10 @@ const registerModel = joi.object().keys({
     'string.max': 'Nama depan maksimal harus {#limit} karakter.',
     'any.required': 'Nama depan wajib diisi.',
   }),
-  lastName: joi.string().max(50).allow('').messages({
+
+  lastName: joi.string().max(50).required().messages({
+    'string.base': 'Nama Belakang harus berupa teks.',
+    'string.empty': 'Nama Belakang tidak boleh kosong.',
     'string.base': 'Nama belakang harus berupa teks.',
     'string.max': 'Nama belakang maksimal harus {#limit} karakter.',
   }),
@@ -33,12 +36,10 @@ const registerModel = joi.object().keys({
     'string.base': 'Nomor telepon harus berupa teks.',
     'string.pattern.base': 'Format nomor telepon yang Anda masukkan tidak valid.',
   }),
-
-  gender: joi.string().valid('MALE', 'FEMALE').required()
 });
 
 const loginModel = joi.object().keys({
-  identifier: joi.string().required().messages({
+  email: joi.string().required().messages({
     'string.empty': 'Harap isi Username atau Email',
     'any.required': 'Username atau Email wajib diisi.',
   }),

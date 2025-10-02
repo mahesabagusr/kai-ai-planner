@@ -10,6 +10,7 @@ export const createTrip = async (req, res) => {
     const validated = isValidPayload(req.body, createTripModel);
     if (validated.err) return wrapper.response(res, 'fail', validated, 'Invalid Payload', httpError.BAD_REQUEST);
     const result = await TripService.create(validated.data);
+    
     if (result.err) return wrapper.response(res, 'fail', result, 'Failed to create trip', httpError.BAD_REQUEST);
     return wrapper.response(res, 'success', result, 'Trip created', http.OK);
   } catch (err) {
