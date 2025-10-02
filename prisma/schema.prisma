@@ -42,20 +42,6 @@ enum HotelRating {
   FIVE_STAR
 }
 
-enum TrainClass {
-  ECONOMY
-  BUSINESS
-  EXECUTIVE
-  FIRST_CLASS
-}
-
-enum BookingStatus {
-  PENDING
-  CONFIRMED
-  CANCELLED
-  COMPLETED
-}
-
 model User {
   user_id    String   @id @default(cuid())
   email      String   @unique
@@ -162,13 +148,12 @@ model DistanceFromStation {
 
 model OpeningHour {
   opening_hour_id String      @id @default(cuid())
-  day             DayOfWeek
   open            String
   close           String
   destination_id  String
   destination     Destination @relation(fields: [destination_id], references: [destination_id], onDelete: Cascade)
 
-  @@unique([destination_id, day])
+  @@unique([destination_id])
   @@index([destination_id])
   @@map("opening_hours")
 }

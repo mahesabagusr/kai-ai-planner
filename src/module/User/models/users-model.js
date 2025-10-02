@@ -3,14 +3,12 @@ const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/
 const phoneRegex = /^(\+62|62|0)8[1-9][0-9]{7,11}$/;
 
 const registerModel = joi.object().keys({
-
   firstName: joi.string().max(50).required().messages({
     'string.base': 'Nama depan harus berupa teks.',
     'string.empty': 'Nama depan tidak boleh kosong.',
     'string.max': 'Nama depan maksimal harus {#limit} karakter.',
     'any.required': 'Nama depan wajib diisi.',
   }),
-
   lastName: joi.string().max(50).allow('').messages({
     'string.base': 'Nama belakang harus berupa teks.',
     'string.max': 'Nama belakang maksimal harus {#limit} karakter.',

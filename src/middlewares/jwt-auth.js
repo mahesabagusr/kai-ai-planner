@@ -11,7 +11,7 @@ const publicKey = config.jwtPublicKey.replace(/\\n/g, '\n');
 export const createToken = (data) => {
   console.log(data)
   const accessToken = jwt.sign(
-    { username: data.username, email: data.email, signature: data.signature, role: data.role },
+    { email: data.email, signature: data.signature },
     privateKey,
     { algorithm: 'RS256', expiresIn: '15m' }
   );
@@ -21,7 +21,7 @@ export const createToken = (data) => {
 
 export const createRefreshToken = (data) => {
   const refreshToken = jwt.sign(
-    { username: data.username, email: data.email, signature: data.signature, role: data.role },
+    { email: data.email, signature: data.signature },
     privateKey,
     { algorithm: 'RS256', expiresIn: '7d' }
   );
@@ -43,7 +43,7 @@ export const verifyToken = async (req, res, next) => {
   try {
     const { authorization } = req.headers;
     console.log("check token: ", authorization);
-    
+
     if (!authorization || !authorization.startsWith('Bearer ')) {
       const err = new Unauthorized('Token is required and must be in Bearer format');
       return wrapper.response(res, "fail", { err }, "Unauthorized", httpError.UNAUTHORIZED);
@@ -65,10 +65,8 @@ export const verifyToken = async (req, res, next) => {
       }
 
       req.user = {
-        username: decoded.username,
         email: decoded.email,
         signature: decoded.signature,
-        role: decoded.role,
       };
 
       next();

@@ -12,22 +12,18 @@ import UserRepository from "@/module/User/repository/user-repository.js";
 export default class UserService {
   static async register(payload) {
     try {
-      const { username, email, password, firstName, phoneNumber, lastName, street, provinceId, regencyId } = payload;
+      const { email, password, firstName, phone, lastName } = payload;
 
-      const existingUser = await UserRepository.findUserByEmailOrUsername(email);
+      const existingUser = await UserRepository.findUserByEmail(email);
       if (existingUser) {
-        const message =
-          existingUser.email === email
-            ? "Email is already in use."
-            : "Username is already taken.";
-        return wrapper.error(new UnauthorizedError(message));
+        return wrapper.error(new UnauthorizedError("email already taken"));
       }
 
       const signature = nanoid(4);
       const hashPassword = await bcrypt.hash(password, 10);
 
       await UserRepository.createUser({
-        username, email, hashPassword, firstName, lastName, signature, phoneNumber, street, provinceId, regencyId
+        username, email, hashPassword, firstName, lastName, signature, phone
       });
 
       return wrapper.data("User registered successfully.");
@@ -40,7 +36,7 @@ export default class UserService {
     try {
       const { identifier, password } = payload;
 
-      const user = await UserRepository.findUserByEmailOrUsername(identifier);
+      const user = await UserRepository.findUserByEmail(identifier);
       if (!user) {
         return wrapper.error(new NotFoundError("User not found."));
       }
@@ -58,10 +54,8 @@ export default class UserService {
       const userData = {
         token: accessToken,
         refreshToken,
-        username: user.username,
         email: user.email,
         signature: user.signature,
-        role: user.role,
         id: user.user_id
       }
 
@@ -95,13 +89,12 @@ export default class UserService {
       const userData = {
         token: newAccessToken,
         refreshToken: newRefreshToken,
-        username: activeToken.user.username,
         email: activeToken.user.email,
         signature: activeToken.user.signature,
         role: activeToken.user.role,
       };
       console.log(userData);
-      
+
 
       return wrapper.data(userData);
     } catch (err) {
@@ -118,7 +111,7 @@ export default class UserService {
     }
   }
 
-  static async getUser(){
+  static async getUser() {
     try {
       const users = await UserRepository.findAllUsers();
       return wrapper.data(users);
@@ -127,7 +120,7 @@ export default class UserService {
     }
   }
 
-  static async getUserleaderboard(){
+  static async getUserleaderboard() {
     try {
       const users = await UserRepository.leaderBoardUsers();
       return wrapper.data(users);
