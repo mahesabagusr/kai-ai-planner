@@ -1,0 +1,224 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum DestinationCategory {
+  LANDMARK
+  RESTAURANT
+  SHOPPING
+  ENTERTAINMENT
+  NATURE
+  HISTORICAL
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum HotelRating {
+  ONE_STAR
+  TWO_STAR
+  THREE_STAR
+  FOUR_STAR
+  FIVE_STAR
+}
+
+enum TrainClass {
+  ECONOMY
+  BUSINESS
+  EXECUTIVE
+  FIRST_CLASS
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
+
+model User {
+  user_id    String   @id @default(cuid())
+  email      String   @unique
+  first_name String   @map("first_name")
+  last_name  String   @map("last_name")
+  password   String
+  phone      String?  @unique
+  signature  String?  @unique
+  trips      Trip[]
+  created_at DateTime @default(now()) @map("created_at")
+  updated_at DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model City {
+  city_id      String        @id @default(cuid())
+  name         String        @unique
+  destinations Destination[]
+  hotels       Hotel[]
+  created_at   DateTime      @default(now()) @map("created_at")
+  updated_at   DateTime      @updatedAt @map("updated_at")
+
+  @@map("cities")
+}
+
+model Destination {
+  destination_id        String              @id @default(cuid())
+  name                  String
+  description           String              @db.Text
+  address               String
+  latitude              Float
+  longitude             Float
+  rating                Float               @default(0)
+  image_url             String?             @map("image_url")
+  transport_available   Boolean
+  distance_id           String
+  distance_from_station DistanceFromStation @relation(fields: [distance_id], references: [distance_id], onDelete: Cascade)
+  city_id               String
+  city                  City                @relation(fields: [city_id], references: [city_id], onDelete: Restrict)
+  opening_hours         OpeningHour[]
+  trips                 TripDestination[]
+  category              DestinationCategory
+  created_at            DateTime            @default(now()) @map("created_at")
+  updated_at            DateTime            @updatedAt @map("updated_at")
+
+  @@index([city_id])
+  @@index([distance_id])
+  @@index([category])
+  @@map("destinations")
+}
+
+model Hotel {
+  hotel_id     String      @id @default(cuid())
+  name         String
+  description  String      @db.Text
+  address      String
+  latitude     Float
+  longitude    Float
+  rating       HotelRating
+  price        Int
+  image_url    String?     @map("image_url")
+  amenities    String[]
+  phone_number String?     @map("phone_number")
+  email        String?
+  city_id      String
+  city         City        @relation(fields: [city_id], references: [city_id], onDelete: Restrict)
+  trip_hotels  TripHotel[]
+  created_at   DateTime    @default(now()) @map("created_at")
+  updated_at   DateTime    @updatedAt @map("updated_at")
+
+  @@index([city_id])
+  @@index([rating])
+  @@map("hotels")
+}
+
+model TrainStation {
+  station_id            String                @id @default(cuid())
+  name                  String                @unique
+  city                  String
+  latitude              Float
+  longitude             Float
+  distance_from_station DistanceFromStation[]
+  created_at            DateTime              @default(now()) @map("created_at")
+  updated_at            DateTime              @updatedAt @map("updated_at")
+
+  @@index([name])
+  @@map("train_stations")
+}
+
+model DistanceFromStation {
+  distance_id  String        @id @default(cuid())
+  distance     Float
+  station_id   String
+  station      TrainStation  @relation(fields: [station_id], references: [station_id], onDelete: Cascade)
+  destinations Destination[]
+  created_at   DateTime      @default(now()) @map("created_at")
+  updated_at   DateTime      @updatedAt @map("updated_at")
+
+  @@unique([station_id, distance])
+  @@index([station_id])
+  @@map("distance_from_station")
+}
+
+model OpeningHour {
+  opening_hour_id String      @id @default(cuid())
+  day             DayOfWeek
+  open            String
+  close           String
+  destination_id  String
+  destination     Destination @relation(fields: [destination_id], references: [destination_id], onDelete: Cascade)
+
+  @@unique([destination_id, day])
+  @@index([destination_id])
+  @@map("opening_hours")
+}
+
+model Trip {
+  trip_id      String            @id @default(cuid())
+  name         String
+  start_date   DateTime?         @map("start_date")
+  end_date     DateTime?         @map("end_date")
+  user_id      String
+  user         User              @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  destinations TripDestination[]
+  hotels       TripHotel[]
+  created_at   DateTime          @default(now()) @map("created_at")
+  updated_at   DateTime          @updatedAt @map("updated_at")
+
+  @@index([user_id])
+  @@index([start_date])
+  @@map("trips")
+}
+
+model TripDestination {
+  trip_id        String
+  trip           Trip        @relation(fields: [trip_id], references: [trip_id], onDelete: Cascade)
+  destination_id String
+  destination    Destination @relation(fields: [destination_id], references: [destination_id], onDelete: Cascade)
+  day_number     Int?        @map("day_number")
+  visit_time     DateTime?   @map("visit_time")
+  notes          String?     @db.Text
+
+  @@id([trip_id, destination_id])
+  @@index([trip_id])
+  @@index([destination_id])
+  @@map("trip_destinations")
+}
+
+model TripHotel {
+  trip_id     String
+  trip        Trip     @relation(fields: [trip_id], references: [trip_id], onDelete: Cascade)
+  hotel_id    String
+  hotel       Hotel    @relation(fields: [hotel_id], references: [hotel_id], onDelete: Cascade)
+  check_in    DateTime @map("check_in")
+  check_out   DateTime @map("check_out")
+  room_count  Int      @default(1) @map("room_count")
+  total_price Float    @map("total_price")
+  created_at  DateTime @default(now()) @map("created_at")
+  updated_at  DateTime @updatedAt @map("updated_at")
+
+  @@id([trip_id, hotel_id, check_in])
+  @@index([trip_id])
+  @@index([hotel_id])
+  @@map("trip_hotels")
+}
