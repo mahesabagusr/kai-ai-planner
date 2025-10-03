@@ -5,7 +5,6 @@ import { BadRequestError, NotFoundError, ConflictError } from '@/helpers/error/i
 export default class StationService {
   static async create(payload) {
     try {
-      // uniqueness by name enforced in schema if unique; else manual check
       const station = await StationRepository.create(payload);
       return wrapper.data(station);
     } catch (err) {

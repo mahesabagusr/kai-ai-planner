@@ -10,11 +10,11 @@ export const createDestination = async (req, res) => {
   try {
     if (!req.file) return wrapper.response(res, 'fail', { err: 'Image file is required' }, 'Image file is required', httpError.BAD_REQUEST);
 
-    // Upload image to Cloudinary
+
     const uploadResult = await uploadToCloudinary(req.file.buffer);
     const imageUrl = uploadResult.secure_url;
 
-    // Parse nested JSON fields if they are strings
+
     if (typeof req.body.opening_hour === 'string') {
       req.body.opening_hour = JSON.parse(req.body.opening_hour);
     }

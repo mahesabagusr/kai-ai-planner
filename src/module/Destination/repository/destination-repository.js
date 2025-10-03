@@ -11,7 +11,7 @@ export default class DestinationRepository {
       include: { opening_hours: true, city: true, transport_available: true }
     });
   }
-
+  
   static async list(filters = {}) {
     const { cityId, category } = filters;
     return prisma.destination.findMany({

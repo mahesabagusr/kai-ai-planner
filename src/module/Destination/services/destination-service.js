@@ -33,11 +33,21 @@ export default class DestinationService {
     try {
       const dest = await DestinationRepository.findById(id);
       if (!dest) return wrapper.error(new NotFoundError('Destination not found'));
-      return wrapper.data(dest);
+
+      const { opening_hours, transport_available, ...data } = dest;
+
+      const payload = {
+        ...data,
+        opening_hours: opening_hours?.[0] || null,
+        transport_available: transport_available?.[0] || null
+      };
+
+      return wrapper.data(payload);
     } catch (err) {
       return wrapper.error(new BadRequestError(err.message));
     }
   }
+
 
   static async update(id, payload) {
     try {
