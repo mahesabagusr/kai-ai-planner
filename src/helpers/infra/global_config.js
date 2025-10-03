@@ -7,6 +7,7 @@ export const config = {
   jwtPrivateKey: process.env.JWT_PRIVATE_KEY,
   jwtPublicKey: process.env.JWT_PUBLIC_KEY,
   nodeEnv: process.env.NODE_ENV,
+  geminiApiKey: process.env.GEMINI_API_KEY,
   nodemailerConfig: {
     email: process.env.NODEMAILER_EMAIL,
     password: process.env.NODEMAILER_PASSWORD

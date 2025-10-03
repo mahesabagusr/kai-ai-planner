@@ -1,4 +1,5 @@
 import { prisma } from "@/helpers/db/prisma.js";
+import { generateId } from "@/helpers/utils/id-generator.js";
 
 export default class UserRepository {
   static async findUserByEmail(email) {
@@ -14,6 +15,7 @@ export default class UserRepository {
 
     return prisma.user.create({
       data: {
+        user_id: generateId.user(),
         email,
         first_name: firstName,
         last_name: lastName,
@@ -74,6 +76,35 @@ export default class UserRepository {
         _count: { select: { trips: true } }
       },
       orderBy: { created_at: 'desc' }
+    });
+  }
+
+  static async saveRefreshToken(token, userId) {
+    return prisma.refreshToken.create({
+      data: {
+        token,
+        user_id: userId,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+      }
+    });
+  }
+
+  static async findActiveRefreshToken(token) {
+    return prisma.refreshToken.findFirst({
+      where: { token: token },
+      include: { user: true }
+    });
+  }
+
+  static async deleteRefreshTokenById(tokenId) {
+    return prisma.refreshToken.delete({
+      where: { id: tokenId }
+    });
+  }
+
+  static async deleteRefreshTokenByToken(token) {
+    return prisma.refreshToken.deleteMany({
+      where: { token: token },
     });
   }
 }

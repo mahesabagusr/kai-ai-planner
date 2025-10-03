@@ -54,51 +54,13 @@ export default class StationService {
     }
   }
 
-  // Distances
-  static async createDistance(payload) {
-    try {
-      const { station_id, distance } = payload;
-      const station = await StationRepository.findById(station_id);
-      if (!station) return wrapper.error(new NotFoundError('Station not found'));
-
-      // unique constraint (station_id, distance) handled by schema; rely on Prisma error for conflict
-      const dist = await StationRepository.createDistance({ station_id, distance });
-      return wrapper.data(dist);
-    } catch (err) {
-      if (err.code === 'P2002') {
-        return wrapper.error(new ConflictError('Distance already exists for this station'));
-      }
-      return wrapper.error(new BadRequestError(err.message));
-    }
-  }
-
-  static async listDistances(station_id) {
+  // Get destinations near a station
+  static async getDestinationsNearStation(station_id, limit = 10) {
     try {
       const station = await StationRepository.findById(station_id);
       if (!station) return wrapper.error(new NotFoundError('Station not found'));
-      const dists = await StationRepository.listDistances(station_id);
-      return wrapper.data(dists);
-    } catch (err) {
-      return wrapper.error(new BadRequestError(err.message));
-    }
-  }
 
-  static async removeDistance(distance_id) {
-    try {
-      const existing = await StationRepository.findDistance(null, distance_id);
-      if (!existing) return wrapper.error(new NotFoundError('Distance not found'));
-      await StationRepository.deleteDistance(distance_id);
-      return wrapper.data({ message: 'Distance deleted' });
-    } catch (err) {
-      return wrapper.error(new BadRequestError(err.message));
-    }
-  }
-
-  static async destinationsByStation(station_id) {
-    try {
-      const station = await StationRepository.findById(station_id);
-      if (!station) return wrapper.error(new NotFoundError('Station not found'));
-      const destinations = await StationRepository.destinationsByStation(station_id);
+      const destinations = await StationRepository.getDestinationsNearStation(station_id, limit);
       return wrapper.data(destinations);
     } catch (err) {
       return wrapper.error(new BadRequestError(err.message));

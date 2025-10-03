@@ -1,8 +1,14 @@
 import { prisma } from '@/helpers/db/prisma.js';
+import { generateId } from '@/helpers/utils/id-generator.js';
 
 export default class HotelRepository {
   static async create(data) {
-    return prisma.hotel.create({ data });
+    return prisma.hotel.create({
+      data: {
+        hotel_id: generateId.hotel(),
+        ...data
+      }
+    });
   }
 
   static async list(filters = {}) {

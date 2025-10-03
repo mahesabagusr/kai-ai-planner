@@ -1,0 +1,1214 @@
+{
+  "info": {
+    "name": "Hacksphere Backend API - Complete Collection",
+    "description": "Complete API collection for Hacksphere Backend including AI Distance, User, City, Destination, Hotel, Station, and Trip endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "hacksphere-api"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "station_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "destination_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "city_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "hotel_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "trip_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "AI Distance Module",
+      "item": [
+        {
+          "name": "AI Recommendations - Basic",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"query\": \"Show me the closest tourist attractions\",\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai-distance/recommendations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai-distance", "recommendations"]
+            },
+            "description": "Get AI-powered destination recommendations from a starting station"
+          },
+          "response": []
+        },
+        {
+          "name": "AI Recommendations - With Filters",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"query\": \"Find restaurants for lunch\",\n  \"filters\": {\n    \"category\": \"RESTAURANT\",\n    \"min_rating\": 4.0,\n    \"max_distance_km\": 5\n  },\n  \"limit\": 8\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai-distance/recommendations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai-distance", "recommendations"]
+            },
+            "description": "Get filtered AI recommendations for restaurants"
+          },
+          "response": []
+        },
+        {
+          "name": "AI Recommendations - Sequential Route",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"previous_destinations\": [\"{{destination_id}}\"],\n  \"query\": \"What entertainment spots are nearby?\",\n  \"filters\": {\n    \"category\": \"ENTERTAINMENT\"\n  },\n  \"limit\": 5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai-distance/recommendations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai-distance", "recommendations"]
+            },
+            "description": "Get next destination recommendations based on previous visits"
+          },
+          "response": []
+        },
+        {
+          "name": "AI Recommendations - Multi-Category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"query\": \"Plan a full day: breakfast, shopping, lunch, nature walk, dinner\",\n  \"limit\": 10\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai-distance/recommendations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai-distance", "recommendations"]
+            },
+            "description": "Get multi-category route suggestions for a full day trip"
+          },
+          "response": []
+        },
+        {
+          "name": "Simple Distance - GET",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ai-distance/simple/{{station_id}}?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai-distance", "simple", "{{station_id}}"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Get simple distance calculations without AI (faster)"
+          },
+          "response": []
+        },
+        {
+          "name": "Simple Distance - POST",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"destination_ids\": [\"dest1\", \"dest2\", \"dest3\"],\n  \"limit\": 10\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ai-distance/simple/{{station_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai-distance", "simple", "{{station_id}}"]
+            },
+            "description": "Calculate distances to specific destinations"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Stations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ai-distance/stations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai-distance", "stations"]
+            },
+            "description": "Get list of all train stations with coordinates"
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Cities",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ai-distance/cities",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai-distance", "cities"]
+            },
+            "description": "Get list of all cities with destination counts"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/ai-distance/categories",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ai-distance", "categories"]
+            },
+            "description": "Get available destination categories"
+          },
+          "response": []
+        }
+      ],
+      "description": "AI-powered distance recommendations using Gemini AI with RAG and meta prompting"
+    },
+    {
+      "name": "User Management",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.data) {",
+                  "        console.log('User registered successfully');",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"SecurePassword123\",\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"phone\": \"081234567890\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/user/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "user", "register"]
+            },
+            "description": "Register a new user account"
+          },
+          "response": []
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.data) {",
+                  "        pm.collectionVariables.set('access_token', jsonData.data.data.accessToken);",
+                  "        pm.collectionVariables.set('refresh_token', jsonData.data.data.refreshToken);",
+                  "        console.log('Tokens saved to collection variables');",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"user@example.com\",\n  \"password\": \"SecurePassword123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/user/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "user", "login"]
+            },
+            "description": "Login with email and password to get access token"
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.data) {",
+                  "        pm.collectionVariables.set('access_token', jsonData.data.data.accessToken);",
+                  "        console.log('Access token refreshed');",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/users/user/refreshToken",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "user", "refreshToken"]
+            },
+            "description": "Refresh access token using refresh token"
+          },
+          "response": []
+        },
+        {
+          "name": "Logout User",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/users/user/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "users", "user", "logout"]
+            },
+            "description": "Logout user (requires authentication)"
+          },
+          "response": []
+        }
+      ],
+      "description": "User authentication and management endpoints"
+    },
+    {
+      "name": "Cities",
+      "item": [
+        {
+          "name": "Create City",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.data && jsonData.data.data.city_id) {",
+                  "        pm.collectionVariables.set('city_id', jsonData.data.data.city_id);",
+                  "        console.log('City ID saved: ' + jsonData.data.data.city_id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jakarta\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cities",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cities"]
+            },
+            "description": "Create a new city"
+          },
+          "response": []
+        },
+        {
+          "name": "List Cities",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/cities",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cities"]
+            },
+            "description": "Get list of all cities"
+          },
+          "response": []
+        },
+        {
+          "name": "Get City",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/cities/{{city_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cities", "{{city_id}}"]
+            },
+            "description": "Get a specific city by ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Update City",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jakarta Raya\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/cities/{{city_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cities", "{{city_id}}"]
+            },
+            "description": "Update a city"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete City",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/cities/{{city_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "cities", "{{city_id}}"]
+            },
+            "description": "Delete a city"
+          },
+          "response": []
+        }
+      ],
+      "description": "City management endpoints"
+    },
+    {
+      "name": "Destinations",
+      "item": [
+        {
+          "name": "Create Destination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.data && jsonData.data.data.destination_id) {",
+                  "        pm.collectionVariables.set('destination_id', jsonData.data.data.destination_id);",
+                  "        console.log('Destination ID saved: ' + jsonData.data.data.destination_id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"National Monument\",\n  \"description\": \"Iconic landmark in Jakarta\",\n  \"address\": \"Jl. Medan Merdeka, Central Jakarta\",\n  \"latitude\": -6.1754,\n  \"longitude\": 106.8272,\n  \"rating\": 4.7,\n  \"image_url\": \"https://example.com/monas.jpg\",\n  \"transport_available\": true,\n  \"city_id\": \"{{city_id}}\",\n  \"category\": \"LANDMARK\",\n  \"opening_hours\": {\n    \"open\": \"08:00\",\n    \"close\": \"22:00\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/destinations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "destinations"]
+            },
+            "description": "Create a new destination"
+          },
+          "response": []
+        },
+        {
+          "name": "List Destinations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/destinations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "destinations"]
+            },
+            "description": "Get list of all destinations"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Destination",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/destinations/{{destination_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "destinations", "{{destination_id}}"]
+            },
+            "description": "Get a specific destination by ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Destination",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Monas - National Monument\",\n  \"description\": \"Updated description\",\n  \"rating\": 4.8\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/destinations/{{destination_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "destinations", "{{destination_id}}"]
+            },
+            "description": "Update a destination"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Destination",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/destinations/{{destination_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "destinations", "{{destination_id}}"]
+            },
+            "description": "Delete a destination"
+          },
+          "response": []
+        }
+      ],
+      "description": "Destination management endpoints"
+    },
+    {
+      "name": "Hotels",
+      "item": [
+        {
+          "name": "Create Hotel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.data && jsonData.data.data.hotel_id) {",
+                  "        pm.collectionVariables.set('hotel_id', jsonData.data.data.hotel_id);",
+                  "        console.log('Hotel ID saved: ' + jsonData.data.data.hotel_id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Grand Hotel Jakarta\",\n  \"description\": \"Luxury hotel in the heart of Jakarta\",\n  \"address\": \"Jl. Thamrin No. 1, Jakarta\",\n  \"latitude\": -6.1951,\n  \"longitude\": 106.8230,\n  \"rating\": \"FIVE_STAR\",\n  \"price\": 1500000,\n  \"image_url\": \"https://example.com/hotel.jpg\",\n  \"amenities\": [\"WiFi\", \"Pool\", \"Gym\", \"Spa\", \"Restaurant\"],\n  \"phone_number\": \"021-12345678\",\n  \"email\": \"info@grandhotel.com\",\n  \"city_id\": \"{{city_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/hotels",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hotels"]
+            },
+            "description": "Create a new hotel"
+          },
+          "response": []
+        },
+        {
+          "name": "List Hotels",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/hotels",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hotels"]
+            },
+            "description": "Get list of all hotels"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Hotel",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/hotels/{{hotel_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hotels", "{{hotel_id}}"]
+            },
+            "description": "Get a specific hotel by ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Hotel",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1800000,\n  \"amenities\": [\"WiFi\", \"Pool\", \"Gym\", \"Spa\", \"Restaurant\", \"Bar\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/hotels/{{hotel_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hotels", "{{hotel_id}}"]
+            },
+            "description": "Update a hotel"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Hotel",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/hotels/{{hotel_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "hotels", "{{hotel_id}}"]
+            },
+            "description": "Delete a hotel"
+          },
+          "response": []
+        }
+      ],
+      "description": "Hotel management endpoints"
+    },
+    {
+      "name": "Train Stations",
+      "item": [
+        {
+          "name": "Create Station",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.data && jsonData.data.data.station_id) {",
+                  "        pm.collectionVariables.set('station_id', jsonData.data.data.station_id);",
+                  "        console.log('Station ID saved: ' + jsonData.data.data.station_id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jakarta Central Station\",\n  \"city\": \"Jakarta\",\n  \"latitude\": -6.1754,\n  \"longitude\": 106.8272\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/stations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stations"]
+            },
+            "description": "Create a new train station"
+          },
+          "response": []
+        },
+        {
+          "name": "List Stations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/stations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stations"]
+            },
+            "description": "Get list of all train stations"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Station",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/stations/{{station_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stations", "{{station_id}}"]
+            },
+            "description": "Get a specific station by ID"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Station",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jakarta Kota Station\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/stations/{{station_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stations", "{{station_id}}"]
+            },
+            "description": "Update a station"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Station",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/stations/{{station_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stations", "{{station_id}}"]
+            },
+            "description": "Delete a station"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Destinations by Station",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/stations/{{station_id}}/destinations",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stations", "{{station_id}}", "destinations"]
+            },
+            "description": "Get destinations accessible from a specific station"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Distance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station_id\": \"{{station_id}}\",\n  \"destination_id\": \"{{destination_id}}\",\n  \"distance_km\": 5.5\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/stations/distance",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stations", "distance"]
+            },
+            "description": "Create a distance record between station and destination"
+          },
+          "response": []
+        },
+        {
+          "name": "List Distances by Station",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/stations/{{station_id}}/distances",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stations", "{{station_id}}", "distances"]
+            },
+            "description": "Get all distance records for a specific station"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Distance",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/stations/distance/:distanceId",
+              "host": ["{{base_url}}"],
+              "path": ["api", "stations", "distance", ":distanceId"],
+              "variable": [
+                {
+                  "key": "distanceId",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "Delete a distance record"
+          },
+          "response": []
+        }
+      ],
+      "description": "Train station management endpoints"
+    },
+    {
+      "name": "Trips",
+      "item": [
+        {
+          "name": "Create Trip",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    var jsonData = pm.response.json();",
+                  "    if (jsonData.data && jsonData.data.data && jsonData.data.data.trip_id) {",
+                  "        pm.collectionVariables.set('trip_id', jsonData.data.data.trip_id);",
+                  "        console.log('Trip ID saved: ' + jsonData.data.data.trip_id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jakarta Weekend Trip\",\n  \"start_date\": \"2025-10-10T08:00:00Z\",\n  \"end_date\": \"2025-10-12T18:00:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/trips",
+              "host": ["{{base_url}}"],
+              "path": ["api", "trips"]
+            },
+            "description": "Create a new trip (requires authentication)"
+          },
+          "response": []
+        },
+        {
+          "name": "List Trips",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/trips",
+              "host": ["{{base_url}}"],
+              "path": ["api", "trips"]
+            },
+            "description": "Get list of all trips (requires authentication)"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Trip",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/trips/{{trip_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "trips", "{{trip_id}}"]
+            },
+            "description": "Get a specific trip by ID (requires authentication)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Trip",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jakarta Extended Weekend Trip\",\n  \"end_date\": \"2025-10-13T18:00:00Z\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/trips/{{trip_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "trips", "{{trip_id}}"]
+            },
+            "description": "Update a trip (requires authentication)"
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Trip",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/trips/{{trip_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "trips", "{{trip_id}}"]
+            },
+            "description": "Delete a trip (requires authentication)"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Destination to Trip",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_id\": \"{{trip_id}}\",\n  \"destination_id\": \"{{destination_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/trips/destination",
+              "host": ["{{base_url}}"],
+              "path": ["api", "trips", "destination"]
+            },
+            "description": "Add a destination to a trip (requires authentication)"
+          },
+          "response": []
+        },
+        {
+          "name": "Update Trip Destination",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_id\": \"{{trip_id}}\",\n  \"destination_id\": \"{{destination_id}}\",\n  \"visit_order\": 2\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/trips/destination",
+              "host": ["{{base_url}}"],
+              "path": ["api", "trips", "destination"]
+            },
+            "description": "Update trip destination details (requires authentication)"
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Destination from Trip",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/trips/{{trip_id}}/destination/{{destination_id}}",
+              "host": ["{{base_url}}"],
+              "path": [
+                "api",
+                "trips",
+                "{{trip_id}}",
+                "destination",
+                "{{destination_id}}"
+              ]
+            },
+            "description": "Remove a destination from a trip (requires authentication)"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Hotel to Trip",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_id\": \"{{trip_id}}\",\n  \"hotel_id\": \"{{hotel_id}}\",\n  \"check_in\": \"2025-10-10T14:00:00Z\",\n  \"check_out\": \"2025-10-12T12:00:00Z\",\n  \"room_count\": 2,\n  \"total_price\": 3000000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/trips/hotel",
+              "host": ["{{base_url}}"],
+              "path": ["api", "trips", "hotel"]
+            },
+            "description": "Add a hotel booking to a trip (requires authentication)"
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Hotel from Trip",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/trips/{{trip_id}}/hotel/{{hotel_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "trips", "{{trip_id}}", "hotel", "{{hotel_id}}"]
+            },
+            "description": "Remove a hotel from a trip (requires authentication)"
+          },
+          "response": []
+        }
+      ],
+      "description": "Trip planning and management endpoints (most require authentication)"
+    }
+  ]
+}

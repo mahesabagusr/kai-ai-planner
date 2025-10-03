@@ -5,10 +5,13 @@ import { BadRequestError, NotFoundError } from '@/helpers/error/index.js';
 export default class DestinationService {
   static async create(payload) {
     try {
-      const { opening_hour, ...data } = payload;
+      const { opening_hour, transport_available, ...data } = payload;
       const destination = await DestinationRepository.create(data);
       if (opening_hour) {
         await DestinationRepository.upsertOpeningHour(destination.destination_id, opening_hour);
+      }
+      if (transport_available) {
+        await DestinationRepository.upsertTransportAvailable(destination.destination_id, transport_available);
       }
       const fresh = await DestinationRepository.findById(destination.destination_id);
       return wrapper.data(fresh);
@@ -40,10 +43,13 @@ export default class DestinationService {
     try {
       const existing = await DestinationRepository.findById(id);
       if (!existing) return wrapper.error(new NotFoundError('Destination not found'));
-      const { opening_hour, ...data } = payload;
+      const { opening_hour, transport_available, ...data } = payload;
       const updated = await DestinationRepository.update(id, data);
       if (opening_hour) {
         await DestinationRepository.upsertOpeningHour(id, opening_hour);
+      }
+      if (transport_available) {
+        await DestinationRepository.upsertTransportAvailable(id, transport_available);
       }
       const fresh = await DestinationRepository.findById(updated.destination_id);
       return wrapper.data(fresh);

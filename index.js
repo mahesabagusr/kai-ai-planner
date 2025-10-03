@@ -5,6 +5,7 @@ import destinationRouter from '@/routes/destination-routes.js';
 import hotelRouter from '@/routes/hotel-routes.js';
 import stationRouter from '@/routes/station-routes.js';
 import tripRouter from '@/routes/trip-routes.js';
+import aiDistanceRouter from '@/routes/ai-distance-routes.js';
 import cookieParser from 'cookie-parser';
 import { config } from '@/helpers/infra/global_config.js';
 import cors from 'cors'
@@ -25,13 +26,13 @@ app.use(cors());
 app.use(cookieParser());
 app.use(express.json());
 
-// Mount routers
 app.use("/api/users", userRouter);
 app.use("/api/cities", cityRouter);
 app.use("/api/destinations", destinationRouter);
 app.use("/api/hotels", hotelRouter);
 app.use("/api/stations", stationRouter);
 app.use("/api/trips", tripRouter);
+app.use("/api/ai-distance", aiDistanceRouter);
 
 const port = config.port || 8080;
 

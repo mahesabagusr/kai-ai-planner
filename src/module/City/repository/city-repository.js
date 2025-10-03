@@ -1,8 +1,14 @@
 import { prisma } from '@/helpers/db/prisma.js';
+import { generateId } from '@/helpers/utils/id-generator.js';
 
 export default class CityRepository {
   static async create(data) {
-    return prisma.city.create({ data });
+    return prisma.city.create({
+      data: {
+        city_id: generateId.city(),
+        ...data
+      }
+    });
   }
 
   static async findById(cityId) {

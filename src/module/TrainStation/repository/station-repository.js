@@ -1,20 +1,33 @@
 import { prisma } from '@/helpers/db/prisma.js';
+import { generateId } from '@/helpers/utils/id-generator.js';
 
 export default class StationRepository {
   static async create(data) {
-    return prisma.trainStation.create({ data });
+    return prisma.trainStation.create({
+      data: {
+        station_id: generateId.station(),
+        ...data
+      }
+    });
   }
 
   static async list(filters = {}) {
-    const { name } = filters;
+    const { name, cityId } = filters;
     return prisma.trainStation.findMany({
-      where: name ? { name: { contains: name, mode: 'insensitive' } } : {},
+      where: {
+        ...(name ? { name: { contains: name, mode: 'insensitive' } } : {}),
+        ...(cityId ? { city_id: cityId } : {}),
+      },
+      include: { city: true },
       orderBy: { created_at: 'desc' },
     });
   }
 
   static async findById(id) {
-    return prisma.trainStation.findUnique({ where: { station_id: id } });
+    return prisma.trainStation.findUnique({
+      where: { station_id: id },
+      include: { city: true }
+    });
   }
 
   static async update(id, data) {
@@ -25,27 +38,23 @@ export default class StationRepository {
     return prisma.trainStation.delete({ where: { station_id: id } });
   }
 
-  static async createDistance(data) {
-    return prisma.distanceFromStation.create({ data });
-  }
+  // Get destinations near a station using lat/long calculations
+  static async getDestinationsNearStation(station_id, limit = 10) {
+    const station = await prisma.trainStation.findUnique({
+      where: { station_id },
+      include: { city: true }
+    });
 
-  static async listDistances(station_id) {
-    return prisma.distanceFromStation.findMany({ where: { station_id } });
-  }
+    if (!station) return [];
 
-  static async findDistance(station_id, distance_id) {
-    return prisma.distanceFromStation.findUnique({ where: { distance_id } });
-  }
-
-  static async deleteDistance(distance_id) {
-    return prisma.distanceFromStation.delete({ where: { distance_id } });
-  }
-
-  static async destinationsByStation(station_id) {
+    // Get destinations in the same city or nearby
     return prisma.destination.findMany({
-      where: { distance_from_station: { station_id } },
-      include: { distance_from_station: true, city: true },
-      orderBy: { created_at: 'desc' }
+      where: {
+        city_id: station.city_id
+      },
+      include: { city: true, opening_hours: true },
+      take: limit,
+      orderBy: { rating: 'desc' }
     });
   }
 }

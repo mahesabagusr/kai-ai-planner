@@ -1,7 +1,15 @@
 import { prisma } from '@/helpers/db/prisma.js';
+import { generateId } from '@/helpers/utils/id-generator.js';
 
 export default class TripRepository {
-  static async create(data) { return prisma.trip.create({ data }); }
+  static async create(data) {
+    return prisma.trip.create({
+      data: {
+        trip_id: generateId.trip(),
+        ...data
+      }
+    });
+  }
   static async findById(id) {
     return prisma.trip.findUnique({
       where: { trip_id: id },

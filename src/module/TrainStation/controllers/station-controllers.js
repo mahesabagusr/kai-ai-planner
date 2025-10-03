@@ -3,7 +3,7 @@ import { ERROR as httpError, SUCCESS as http } from '@/helpers/http-status/statu
 import StationService from '../services/station-service.js';
 import logger from '@/helpers/utils/logger.js';
 import { isValidPayload } from '@/helpers/utils/validator.js';
-import { createStationModel, updateStationModel, createDistanceModel } from '../models/station-model.js';
+import { createStationModel, updateStationModel } from '../models/station-model.js';
 
 export const createStation = async (req, res) => {
   try {
@@ -68,52 +68,16 @@ export const deleteStation = async (req, res) => {
   }
 };
 
-// Distances
-export const createDistance = async (req, res) => {
-  try {
-    const validated = isValidPayload(req.body, createDistanceModel);
-    if (validated.err) return wrapper.response(res, 'fail', validated, 'Invalid Payload', httpError.BAD_REQUEST);
-    const result = await StationService.createDistance(validated.data);
-    if (result.err) return wrapper.response(res, 'fail', result, 'Failed to create distance', httpError.BAD_REQUEST);
-    return wrapper.response(res, 'success', result, 'Distance created', http.OK);
-  } catch (err) {
-    logger.error(`Unexpected error createDistance: ${err.message}`);
-    return wrapper.response(res, 'fail', { err }, 'Unexpected error', httpError.INTERNAL_ERROR);
-  }
-};
 
-export const listDistances = async (req, res) => {
+export const getDestinationsNearStation = async (req, res) => {
   try {
-    const { stationId } = req.params;
-    const result = await StationService.listDistances(stationId);
-    if (result.err) return wrapper.response(res, 'fail', result, 'Failed to list distances', httpError.BAD_REQUEST);
-    return wrapper.response(res, 'success', result, 'Distances fetched', http.OK);
+    const { id } = req.params;
+    const { limit } = req.query;
+    const result = await StationService.getDestinationsNearStation(id, limit ? parseInt(limit) : 10);
+    if (result.err) return wrapper.response(res, 'fail', result, 'Failed to get destinations', httpError.BAD_REQUEST);
+    return wrapper.response(res, 'success', result, 'Destinations near station fetched', http.OK);
   } catch (err) {
-    logger.error(`Unexpected error listDistances: ${err.message}`);
-    return wrapper.response(res, 'fail', { err }, 'Unexpected error', httpError.INTERNAL_ERROR);
-  }
-};
-
-export const deleteDistance = async (req, res) => {
-  try {
-    const { distanceId } = req.params;
-    const result = await StationService.removeDistance(distanceId);
-    if (result.err) return wrapper.response(res, 'fail', result, 'Failed to delete distance', httpError.BAD_REQUEST);
-    return wrapper.response(res, 'success', result, 'Distance deleted', http.OK);
-  } catch (err) {
-    logger.error(`Unexpected error deleteDistance: ${err.message}`);
-    return wrapper.response(res, 'fail', { err }, 'Unexpected error', httpError.INTERNAL_ERROR);
-  }
-};
-
-export const destinationsByStation = async (req, res) => {
-  try {
-    const { stationId } = req.params;
-    const result = await StationService.destinationsByStation(stationId);
-    if (result.err) return wrapper.response(res, 'fail', result, 'Failed to list destinations', httpError.BAD_REQUEST);
-    return wrapper.response(res, 'success', result, 'Destinations fetched', http.OK);
-  } catch (err) {
-    logger.error(`Unexpected error destinationsByStation: ${err.message}`);
+    logger.error(`Unexpected error getDestinationsNearStation: ${err.message}`);
     return wrapper.response(res, 'fail', { err }, 'Unexpected error', httpError.INTERNAL_ERROR);
   }
 };
