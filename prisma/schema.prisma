@@ -147,16 +147,22 @@ model OpeningHour {
 }
 
 model Trip {
-  trip_id      String            @id
-  name         String
-  start_date   DateTime          @map("start_date")
-  end_date     DateTime?         @map("end_date")
-  user_id      String
-  user         User              @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
-  destinations TripDestination[]
-  hotels       TripHotel[]
-  created_at   DateTime          @default(now()) @map("created_at")
-  updated_at   DateTime          @updatedAt @map("updated_at")
+  trip_id         String            @id
+  start_date      DateTime          @map("start_date")
+  end_date        DateTime?         @map("end_date")
+  user_id         String
+  user            User              @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  destinations    TripDestination[]
+  hotels          TripHotel[]
+  recommendations Json?             @db.JsonB
+  selected_hotels Json?             @map("selected_hotels") @db.JsonB
+  total_cost      Float?            @map("total_cost")
+  budget          Float?
+  people_count    Int?              @default(1) @map("people_count")
+  check_in        DateTime?         @map("check_in")
+  check_out       DateTime?         @map("check_out")
+  created_at      DateTime          @default(now()) @map("created_at")
+  updated_at      DateTime          @updatedAt @map("updated_at")
 
   @@index([user_id])
   @@index([start_date])

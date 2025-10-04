@@ -62,13 +62,12 @@ export const updateDestination = async (req, res) => {
     const { id } = req.params;
     let payload = { ...req.body };
 
-    // Upload new image if provided
+    
     if (req.file) {
       const uploadResult = await uploadToCloudinary(req.file.buffer);
       payload.image_url = uploadResult.secure_url;
     }
 
-    // Parse nested JSON fields if they are strings
     if (typeof payload.opening_hour === 'string') {
       payload.opening_hour = JSON.parse(payload.opening_hour);
     }

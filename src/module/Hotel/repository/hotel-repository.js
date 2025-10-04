@@ -18,6 +18,9 @@ export default class HotelRepository {
         ...(cityId ? { city_id: cityId } : {}),
         ...(rating ? { rating } : {}),
       },
+      include: {
+        city: true,
+      },
       orderBy: { created_at: 'desc' },
     });
   }

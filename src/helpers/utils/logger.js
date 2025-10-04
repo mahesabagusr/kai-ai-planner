@@ -110,7 +110,6 @@ const logger = winston.createLogger({
   ],
 });
 
-// Helper compatible with current usage
 logger.request = (req, message = "HTTP") => {
   const requestId = req.id || crypto.randomUUID();
   logger.info({

@@ -20,7 +20,7 @@ export default class CityRepository {
   }
 
   static async list() {
-    return prisma.city.findMany({ orderBy: { created_at: 'desc' } });
+    return prisma.city.findMany({ orderBy: { name: 'asc' } });
   }
 
   static async update(cityId, data) {

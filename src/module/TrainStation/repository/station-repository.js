@@ -23,9 +23,20 @@ export default class StationRepository {
     });
   }
 
-  static async findById(id) {
-    return prisma.trainStation.findUnique({
-      where: { station_id: id },
+  static async findById(stationId, city_id) {
+    console.log(stationId, city_id);
+
+    const where = {};
+    if (stationId !== undefined) {
+      where.station_id = stationId;
+    }
+
+    if (city_id) {
+      where.city_id = city_id;
+    }
+
+    return prisma.trainStation.findFirst({
+      where,
       include: { city: true }
     });
   }
@@ -38,19 +49,24 @@ export default class StationRepository {
     return prisma.trainStation.delete({ where: { station_id: id } });
   }
 
-  // Get destinations near a station using lat/long calculations
-  static async getDestinationsNearStation(station_id, limit = 10) {
-    const station = await prisma.trainStation.findUnique({
-      where: { station_id },
-      include: { city: true }
-    });
+  static async getDestinationsNearStation({ station_id, city_id }, limit = 10) {
+    let targetCityId = city_id;
 
-    if (!station) return [];
+    if (station_id && !city_id) {
+      const station = await prisma.trainStation.findUnique({
+        where: { station_id },
+        include: { city: true }
+      });
 
-    // Get destinations in the same city or nearby
+      if (!station) return [];
+      targetCityId = station.city_id;
+    }
+
+    if (!targetCityId) return [];
+
     return prisma.destination.findMany({
       where: {
-        city_id: station.city_id
+        city_id: targetCityId
       },
       include: { city: true, opening_hours: true },
       take: limit,

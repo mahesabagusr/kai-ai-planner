@@ -21,9 +21,9 @@ export default class StationService {
     }
   }
 
-  static async getById(id) {
+  static async getById(id, city_id) {
     try {
-      const station = await StationRepository.findById(id);
+      const station = await StationRepository.findById(id, city_id);
       if (!station) return wrapper.error(new NotFoundError('Station not found'));
       return wrapper.data(station);
     } catch (err) {
@@ -53,13 +53,18 @@ export default class StationService {
     }
   }
 
-  // Get destinations near a station
-  static async getDestinationsNearStation(station_id, limit = 10) {
+  static async getDestinationsNearStation({ station_id, city_id }, limit = 10) {
     try {
-      const station = await StationRepository.findById(station_id);
-      if (!station) return wrapper.error(new NotFoundError('Station not found'));
+      if (!station_id && !city_id) {
+        return wrapper.error(new BadRequestError('Either station_id or city_id is required'));
+      }
 
-      const destinations = await StationRepository.getDestinationsNearStation(station_id, limit);
+      if (station_id) {
+        const station = await StationRepository.findById(station_id);
+        if (!station) return wrapper.error(new NotFoundError('Station not found'));
+      }
+
+      const destinations = await StationRepository.getDestinationsNearStation({ station_id, city_id }, limit);
       return wrapper.data(destinations);
     } catch (err) {
       return wrapper.error(new BadRequestError(err.message));

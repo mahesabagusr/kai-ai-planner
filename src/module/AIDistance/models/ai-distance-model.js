@@ -1,8 +1,6 @@
 import Joi from "joi";
 
-/**
- * Validation model for AI-powered recommendations request
- */
+
 export const aiRecommendationsModel = Joi.object({
   station_id: Joi.string()
     .optional()
@@ -25,8 +23,9 @@ export const aiRecommendationsModel = Joi.object({
       .optional()
       .description("Filter destinations by city"),
 
-    category: Joi.string()
-      .valid('LANDMARK', 'RESTAURANT', 'SHOPPING', 'ENTERTAINMENT', 'NATURE', 'HISTORICAL')
+    category: Joi.array()
+      .items(Joi.string().valid('LANDMARK', 'RESTAURANT', 'SHOPPING', 'ENTERTAINMENT', 'NATURE', 'HISTORICAL'))
+
       .optional()
       .description("Filter destinations by category"),
 
@@ -50,7 +49,7 @@ export const aiRecommendationsModel = Joi.object({
     .default(8)
     .description("Maximum number of recommendations to return"),
 }).custom((value, helpers) => {
-  // At least one of station_id or previous_destinations must be provided
+  
   if (!value.station_id && (!value.previous_destinations || value.previous_destinations.length === 0)) {
     return helpers.error('any.custom', {
       message: 'Either station_id or previous_destinations must be provided'
@@ -59,44 +58,38 @@ export const aiRecommendationsModel = Joi.object({
   return value;
 });
 
-/**
- * Validation model for simple distance calculation (non-AI)
- */
-export const simpleDistanceModel = Joi.object({
-  station_id: Joi.string()
-    .required()
-    .description("ID of the train station as starting point"),
 
+export const customItineraryModel = Joi.object({
   destination_ids: Joi.array()
     .items(Joi.string())
-    .optional()
-    .description("Optional array of specific destination IDs to check distance for"),
+    .min(1)
+    .required()
+    .description("Array of destination IDs selected by user"),
 
-  limit: Joi.number()
+  station_id: Joi.string()
+    .optional()
+    .description("Starting station ID for the itinerary"),
+
+  budget: Joi.number()
+    .min(0)
+    .optional()
+    .description("Budget per person in IDR for filtering hotels"),
+
+  people_count: Joi.number()
     .integer()
     .min(1)
-    .max(50)
     .optional()
-    .default(10)
-    .description("Maximum number of destinations to return"),
-});
+    .default(1)
+    .description("Number of people traveling"),
 
-/**
- * Validation model for route optimization
- */
-export const routeOptimizationModel = Joi.object({
-  station_id: Joi.string()
-    .required()
-    .description("Starting station ID"),
+  filters: Joi.object({
+    city_id: Joi.string()
+      .optional()
+      .description("Filter hotels by city"),
 
-  destination_ids: Joi.array()
-    .items(Joi.string())
-    .min(2)
-    .required()
-    .description("Array of destination IDs to visit"),
-
-  return_to_start: Joi.boolean()
-    .optional()
-    .default(false)
-    .description("Whether to return to starting point"),
+    hotel_rating: Joi.array()
+      .items(Joi.string().valid('FIVE_STAR', 'FOUR_STAR', 'THREE_STAR', 'TWO_STAR'))
+      .optional()
+      .description("Filter hotels by rating"),
+  }).optional().default({}),
 });

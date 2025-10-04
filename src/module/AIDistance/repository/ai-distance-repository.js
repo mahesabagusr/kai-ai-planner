@@ -1,9 +1,21 @@
 import { prisma } from "@/helpers/db/prisma.js";
+import HotelRepository from "../../Hotel/repository/hotel-repository.js";
 
 export default class AIDistanceRepository {
-  /**
-   * Get all train stations with location data
-   */
+  static async getAllHotels(filters = {}) {
+    const { cityId, rating, maxPrice } = filters;
+    const hotels = await HotelRepository.list({
+      cityId,
+      rating,
+    });
+
+    if (maxPrice) {
+      return hotels.filter(hotel => hotel.price <= maxPrice);
+    }
+
+    return hotels;
+  }
+
   static async getAllStations() {
     return prisma.trainStation.findMany({
       select: {
@@ -16,9 +28,6 @@ export default class AIDistanceRepository {
     });
   }
 
-  /**
-   * Get a single train station by ID
-   */
   static async getStationById(stationId) {
     return prisma.trainStation.findUnique({
       where: { station_id: stationId },
@@ -32,10 +41,6 @@ export default class AIDistanceRepository {
     });
   }
 
-  /**
-   * Get all destinations with location data
-   * @param {Object} filters - Optional filters (city_id, category, etc.)
-   */
   static async getAllDestinations(filters = {}) {
     const where = {};
 
@@ -43,8 +48,10 @@ export default class AIDistanceRepository {
       where.city_id = filters.city_id;
     }
 
-    if (filters.category) {
-      where.category = filters.category;
+    if (filters.category && filters.category.length > 0) {
+      where.category = {
+        in: filters.category,
+      };
     }
 
     if (filters.excludeIds && filters.excludeIds.length > 0) {
@@ -85,9 +92,6 @@ export default class AIDistanceRepository {
     });
   }
 
-  /**
-   * Get destinations by IDs
-   */
   static async getDestinationsByIds(destinationIds) {
     return prisma.destination.findMany({
       where: {
@@ -116,9 +120,6 @@ export default class AIDistanceRepository {
     });
   }
 
-  /**
-   * Get all cities with their destinations count
-   */
   static async getAllCities() {
     return prisma.city.findMany({
       select: {
@@ -133,9 +134,6 @@ export default class AIDistanceRepository {
     });
   }
 
-  /**
-   * Get destination categories available
-   */
   static async getDestinationCategories() {
     const destinations = await prisma.destination.findMany({
       select: {

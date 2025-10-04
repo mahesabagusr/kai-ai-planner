@@ -46,14 +46,14 @@ export default class UserService {
         return wrapper.error(new UnauthorizedError("Incorrect password."));
       }
 
-      const { accessToken } = createToken(user);
-      const { refreshToken } = createRefreshToken(user);
+      // const { accessToken } = createToken(user);
+      // const { refreshToken } = createRefreshToken(user);
 
-      await UserRepository.saveRefreshToken(refreshToken, user.user_id);
+      // await UserRepository.saveRefreshToken(refreshToken, user.user_id);
 
       const userData = {
-        token: accessToken,
-        refreshToken,
+        // token: accessToken,
+        // refreshToken,
         email: user.email,
         signature: user.signature,
         id: user.user_id

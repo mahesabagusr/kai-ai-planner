@@ -32,8 +32,8 @@ export const listStations = async (req, res) => {
 
 export const getStation = async (req, res) => {
   try {
-    const { id } = req.params;
-    const result = await StationService.getById(id);
+    const { city_id, station_id } = req.query;
+    const result = await StationService.getById(station_id, city_id);
     if (result.err) return wrapper.response(res, 'fail', result, 'Station not found', httpError.NOT_FOUND);
     return wrapper.response(res, 'success', result, 'Station fetched', http.OK);
   } catch (err) {
@@ -72,8 +72,11 @@ export const deleteStation = async (req, res) => {
 export const getDestinationsNearStation = async (req, res) => {
   try {
     const { id } = req.params;
-    const { limit } = req.query;
-    const result = await StationService.getDestinationsNearStation(id, limit ? parseInt(limit) : 10);
+    const { limit, city_id } = req.query;
+    const result = await StationService.getDestinationsNearStation(
+      { station_id: id, city_id },
+      limit ? parseInt(limit) : 10
+    );
     if (result.err) return wrapper.response(res, 'fail', result, 'Failed to get destinations', httpError.BAD_REQUEST);
     return wrapper.response(res, 'success', result, 'Destinations near station fetched', http.OK);
   } catch (err) {

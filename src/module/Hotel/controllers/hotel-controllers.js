@@ -21,13 +21,14 @@ export const createHotel = async (req, res) => {
         req.body.amenities = req.body.amenities.split(',').map(a => a.trim());
       }
     }
-s
+
     if (req.body.latitude) req.body.latitude = parseFloat(req.body.latitude);
     if (req.body.longitude) req.body.longitude = parseFloat(req.body.longitude);
     if (req.body.price) req.body.price = parseInt(req.body.price);
 
     const validated = isValidPayload({ ...req.body, image_url: imageUrl }, createHotelModel);
     if (validated.err) return wrapper.response(res, 'fail', validated, 'Invalid Payload', httpError.BAD_REQUEST);
+
     const result = await HotelService.create(validated.data);
     if (result.err) return wrapper.response(res, 'fail', result, 'Failed to create hotel', httpError.BAD_REQUEST);
     return wrapper.response(res, 'success', result, 'Hotel created', http.OK);
@@ -66,7 +67,7 @@ export const updateHotel = async (req, res) => {
     const { id } = req.params;
     let payload = { ...req.body };
 
- 
+
     if (req.file) {
       const uploadResult = await uploadToCloudinary(req.file.buffer);
       payload.image_url = uploadResult.secure_url;
